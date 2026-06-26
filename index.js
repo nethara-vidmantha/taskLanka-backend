@@ -32,10 +32,11 @@ app.use('/api/auth',authRoutes);
 // app.use('/api/notifications', require('./routes/notification.routes'));
 
 // ── Global Error Handler ─────────────────────────────────────
-app.use((err, req, res, next) => {
-  console.error('Unhandled error:', err.message);
+// Global Error Handler
+app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
+  console.error('ERROR:', err.stack);
 
-  // Mongoose duplicate key error
+  // Mongoose duplicate key
   if (err.code === 11000) {
     const field = Object.keys(err.keyValue)[0];
     return res.status(400).json({
@@ -47,7 +48,10 @@ app.use((err, req, res, next) => {
   // Mongoose validation error
   if (err.name === 'ValidationError') {
     const messages = Object.values(err.errors).map((e) => e.message);
-    return res.status(400).json({ success: false, message: messages.join(', ') });
+    return res.status(400).json({
+      success: false,
+      message: messages.join(', '),
+    });
   }
 
   // JWT error
@@ -55,7 +59,8 @@ app.use((err, req, res, next) => {
     return res.status(401).json({ success: false, message: 'Invalid token.' });
   }
 
-  res.status(err.statusCode || 500).json({
+  // Default
+  return res.status(err.statusCode || 500).json({
     success: false,
     message: err.message || 'Internal server error',
   });

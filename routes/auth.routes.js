@@ -64,7 +64,11 @@ const updateProfileValidation = [
 // ── Routes ──────────────────────────────────────────────────
 
 // Public routes
-router.post('/register', registerValidation, register);
+router.post('/register', registerValidation, (req, res, next) => {
+  console.log('typeof next:', typeof next);
+  register(req, res, next);
+});
+//router.post('/register', registerValidation, register);
 router.post('/login',    loginValidation,    login);
 
 // Protected routes (JWT required)
