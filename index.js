@@ -1,8 +1,9 @@
 import express from 'express';
 import cors from 'cors';
-import connectDB from './src/config/db.js';
+import connectDB from './config/db.js';
 import dotenv from 'dotenv';
-import authRoutes from './src/routes/auth.routes.js';
+import authRoutes from './routes/auth.routes.js';
+import reviewRoutes from './routes/review.routes.js';
 
 dotenv.config();
 
@@ -23,6 +24,7 @@ app.get('/', (req, res) => {
 
 // ── Routes ───────────────────────────────────────────────────
 app.use('/api/auth',          require('./src/routes/auth.routes'));
+app.use('/api/reviews',       reviewRoutes);
 
 // Other routes (add as team members complete their modules)
 // app.use('/api/workers',       require('./src/routes/worker.routes'));
