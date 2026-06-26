@@ -30,7 +30,9 @@ app.use('/api/payments', paymentRoutes);
 
 // Other routes (add as team members complete their modules)
 // app.use('/api/workers',       require('./routes/worker.routes'));
-// app.use('/api/bookings',      require('./routes/booking.routes'));
+//app.use('/api/bookings',      require('./routes/booking.routes'));
+app.use('/api/auth', authRoutes);
+app.use('/api/bookings', bookingRoutes);
 // app.use('/api/reviews',       require('./routes/review.routes'));
 // app.use('/api/payments',      require('./routes/payment.routes'));
 // app.use('/api/notifications', require('./routes/notification.routes'));
