@@ -9,7 +9,7 @@ import { sendSuccess, sendError } from '../utils/apiResponse.js';
 // @desc    Register a new user (customer or worker)
 // @access  Public
 // ─────────────────────────────────────────
-const register = asyncHandler(async (req, res) => {
+export const register = asyncHandler(async (req, res,next) => {
   // Check validation errors from express-validator
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
@@ -48,7 +48,7 @@ const register = asyncHandler(async (req, res) => {
 // @desc    Login with email and password
 // @access  Public
 // ─────────────────────────────────────────
-const login = asyncHandler(async (req, res) => {
+export const login = asyncHandler(async (req, res,next) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return sendError(res, 400, 'Validation failed', errors.array());
@@ -86,7 +86,7 @@ const login = asyncHandler(async (req, res) => {
 // @desc    Get logged-in user's profile
 // @access  Private (requires JWT)
 // ─────────────────────────────────────────
-const getProfile = asyncHandler(async (req, res) => {
+export const getProfile = asyncHandler(async (req, res,next) => {
   // req.user is set by auth.middleware.js
   const user = await User.findById(req.user._id);
   if (!user) {
@@ -103,7 +103,7 @@ const getProfile = asyncHandler(async (req, res) => {
 // @desc    Update logged-in user's profile
 // @access  Private (requires JWT)
 // ─────────────────────────────────────────
-const updateProfile = asyncHandler(async (req, res) => {
+export const updateProfile = asyncHandler(async (req, res,next) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return sendError(res, 400, 'Validation failed', errors.array());
@@ -134,10 +134,8 @@ const updateProfile = asyncHandler(async (req, res) => {
 // @desc    Logout (client should delete token)
 // @access  Private
 // ─────────────────────────────────────────
-const logout = asyncHandler(async (req, res) => {
+export const logout = asyncHandler(async (req, res,next) => {
   // JWT is stateless — logout is handled on the client by deleting the token.
   // In future, you can implement a token blacklist here.
   return sendSuccess(res, 200, 'Logged out successfully. Please delete your token on the client.');
 });
-
-module.exports = { register, login, getProfile, updateProfile, logout };
