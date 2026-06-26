@@ -1,12 +1,9 @@
 import express from "express";
-const router = express.Router();
+import { addReview, getWorkerReviews } from "../controllers/review.controller.js";
 
-const {
-    addReview,
-    getWorkerReviews
-} = require("../controllers/review.controller");
+const router = express.Router();
 
 router.post("/", addReview);
 router.get("/:workerId", getWorkerReviews);
 
-module.exports = router;
+export default router;

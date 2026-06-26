@@ -1,9 +1,12 @@
-const Review = require("../models/Review");
-const Booking = require("../models/Booking");
-const Worker = require("../models/Worker");
+import express from "express";
+import Review from "../models/Review.js";
+import Booking from "../models/Booking.js";
+import Worker from "../models/Worker.js";
+
+const router = express.Router();
 
 // ADD REVIEW
-exports.addReview = async (req, res) => {
+export const addReview = async (req, res) => {
     try {
         const { workerId, bookingId, rating, comment } = req.body;
 
@@ -51,7 +54,7 @@ exports.addReview = async (req, res) => {
 };
 
 // GET REVIEWS BY WORKER
-exports.getWorkerReviews = async (req, res) => {
+export const getWorkerReviews = async (req, res) => {
     try {
         const reviews = await Review.find({
             workerId: req.params.workerId
