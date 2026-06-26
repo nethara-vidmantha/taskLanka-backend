@@ -3,8 +3,8 @@ import cors from 'cors';
 import connectDB from './config/db.js';
 import dotenv from 'dotenv';
 import authRoutes from './routes/auth.routes.js';
-import bookingRoutes from './routes/booking.routes.js';
-
+import reviewRoutes from './routes/review.routes.js';
+import paymentRoutes from './routes/payment.routes.js';
 
 dotenv.config();
 
@@ -26,6 +26,7 @@ app.get('/', (req, res) => {
 // ── Routes ───────────────────────────────────────────────────
 app.use('/api/auth',authRoutes);
 app.use('/api/reviews',reviewRoutes);
+app.use('/api/payments', paymentRoutes);
 
 // Other routes (add as team members complete their modules)
 // app.use('/api/workers',       require('./routes/worker.routes'));
