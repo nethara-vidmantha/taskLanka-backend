@@ -5,6 +5,8 @@ import dotenv from 'dotenv';
 import authRoutes from './routes/auth.routes.js';
 import reviewRoutes from './routes/review.routes.js';
 import workerRoutes from "./routes/worker.routes.js";
+import bookingRoutes from "./routes/booking.routes.js";
+import paymentRoutes from './routes/payment.routes.js';
 
 dotenv.config();
 
@@ -27,14 +29,10 @@ app.get('/', (req, res) => {
 app.use('/api/auth',authRoutes);
 app.use('/api/reviews',reviewRoutes);
 app.use("/api/workers", workerRoutes);
-
-// Other routes (add as team members complete their modules)
-// app.use('/api/workers',       require('./routes/worker.routes'));
-//app.use('/api/bookings',      require('./routes/booking.routes'));
 app.use('/api/auth', authRoutes);
 app.use('/api/bookings', bookingRoutes);
-// app.use('/api/reviews',       require('./routes/review.routes'));
-// app.use('/api/payments',      require('./routes/payment.routes'));
+app.use('/api/payments', paymentRoutes);
+
 // app.use('/api/notifications', require('./routes/notification.routes'));
 
 // ── Global Error Handler ─────────────────────────────────────
