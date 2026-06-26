@@ -15,3 +15,4 @@ export const sendError = (res, statusCode = 500, message = 'Server error', error
   if (errors) response.errors = errors;
   return res.status(statusCode).json(response);
 };
+

@@ -25,6 +25,7 @@ app.get('/', (req, res) => {
 
 // ── Routes ───────────────────────────────────────────────────
 app.use('/api/auth',authRoutes);
+app.use('/api/reviews',reviewRoutes);
 
 // Other routes (add as team members complete their modules)
 // app.use('/api/workers',       require('./routes/worker.routes'));
