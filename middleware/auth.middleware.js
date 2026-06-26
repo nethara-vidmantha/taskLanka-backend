@@ -4,7 +4,7 @@ import asyncHandler from '../utils/asyncHandler.js';
 import { sendError } from '../utils/apiResponse.js';
 
 // Protect routes — verifies JWT from Authorization header
-const protect = asyncHandler(async (req, res, next) => {
+export const protect = asyncHandler(async (req, res, next) => {
   let token;
 
   if (
@@ -35,7 +35,7 @@ const protect = asyncHandler(async (req, res, next) => {
 
 // Role-based access control
 // Usage: router.get('/admin-only', protect, authorize('admin'), handler)
-const authorize = (...roles) => {
+export const authorize = (...roles) => {
   return (req, res, next) => {
     if (!roles.includes(req.user.role)) {
       return sendError(
@@ -47,5 +47,3 @@ const authorize = (...roles) => {
     next();
   };
 };
-
-export default { protect, authorize };
