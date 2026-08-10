@@ -4,7 +4,7 @@ const { connectDB } = require('./src/config/db');
 const User = require('./src/models/User');
 const seedDatabase = require('./src/utils/seedData');
 
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5001;
 
 const startServer = async () => {
   try {
