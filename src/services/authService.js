@@ -46,8 +46,10 @@ const registerUser = async (userData) => {
     throw new Error('A user with this email address already exists.');
   }
 
-  // Calculate coordinates based on district
-  const districtCoords = getDistrictCoordinates(district);
+  // Calculate coordinates based on district or passed location
+  const districtCoords = getDistrictCoordinates(district || 'Colombo') || { latitude: 6.9271, longitude: 79.8612 };
+  const lat = Number(userData.latitude) || (userData.location && Number(userData.location.latitude)) || districtCoords.latitude || 6.9271;
+  const lng = Number(userData.longitude) || (userData.location && Number(userData.location.longitude)) || districtCoords.longitude || 79.8612;
 
   // 1. Create Base User
   const user = await User.create({
@@ -61,8 +63,8 @@ const registerUser = async (userData) => {
     location: {
       address: address || `${district}, Sri Lanka`,
       district: district || 'Colombo',
-      latitude: districtCoords.latitude,
-      longitude: districtCoords.longitude
+      latitude: lat,
+      longitude: lng
     }
   });
 
@@ -78,9 +80,11 @@ const registerUser = async (userData) => {
       profileImage: user.profileImage,
       district: district || 'Colombo',
       address: address || `${district}, Sri Lanka`,
+      latitude: lat,
+      longitude: lng,
       location: {
         type: 'Point',
-        coordinates: [districtCoords.longitude, districtCoords.latitude]
+        coordinates: [lng, lat]
       },
       experience: experience || 2,
       skills: Array.isArray(skills) ? skills : ['General Repairs'],
