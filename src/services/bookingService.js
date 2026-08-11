@@ -9,7 +9,16 @@ const { getDistrictCoordinates } = require('./locationService');
  * Create a new service booking request
  */
 const createBooking = async (customerId, bookingData) => {
-  const { workerId, serviceType, description, bookingDate, bookingTime, location, estimatedHours = 1 } = bookingData;
+  const {
+    workerId,
+    serviceType,
+    description,
+    notes,
+    bookingDate,
+    bookingTime,
+    location = {},
+    estimatedHours = 1
+  } = bookingData;
 
   const worker = await Worker.findById(workerId).populate('userId', 'name');
   if (!worker) {
@@ -21,11 +30,14 @@ const createBooking = async (customerId, bookingData) => {
     throw new Error('This worker is currently offline and unavailable for new bookings.');
   }
 
+  const district = location.district || worker.district || 'Colombo';
+  const address = location.address || `${district}, Sri Lanka`;
+
   // Validate or fallback service location coordinates
   let locLat = location.latitude;
   let locLon = location.longitude;
   if (!locLat || !locLon) {
-    const coords = getDistrictCoordinates(location.district);
+    const coords = getDistrictCoordinates(district);
     locLat = coords.latitude;
     locLon = coords.longitude;
   }
@@ -33,17 +45,18 @@ const createBooking = async (customerId, bookingData) => {
   const hourlyRate = worker.hourlyRate || 1500;
   const initialHours = Math.max(1, Number(estimatedHours) || 1);
   const estimatedAmount = initialHours * hourlyRate;
+  const safeDescription = (description || notes || 'Service request via TaskLanka').toString().trim();
 
   const booking = await Booking.create({
     customerId,
     workerId: worker._id,
-    serviceType: serviceType || worker.category,
-    description: description.trim(),
-    bookingDate,
-    bookingTime,
+    serviceType: serviceType || worker.category || 'General Service',
+    description: safeDescription,
+    bookingDate: bookingDate || new Date().toISOString().split('T')[0],
+    bookingTime: bookingTime || '09:00 AM',
     location: {
-      address: location.address,
-      district: location.district,
+      address: address,
+      district: district,
       latitude: locLat,
       longitude: locLon,
       landmark: location.landmark || ''
@@ -58,13 +71,15 @@ const createBooking = async (customerId, bookingData) => {
   const customer = await User.findById(customerId);
 
   // Notify worker about the new booking request
-  await createNotification({
-    userId: worker.userId._id,
-    title: 'New Service Request',
-    message: `${customer.name} requested ${serviceType} at ${location.district} on ${bookingDate} at ${bookingTime}.`,
-    type: NOTIFICATION_TYPES.BOOKING,
-    relatedBookingId: booking._id
-  });
+  if (worker.userId && worker.userId._id) {
+    await createNotification({
+      userId: worker.userId._id,
+      title: 'New Service Request 🔔',
+      message: `${customer?.name || 'Customer'} requested ${serviceType || worker.category} at ${district} on ${bookingDate} at ${bookingTime}.`,
+      type: NOTIFICATION_TYPES.BOOKING,
+      relatedBookingId: booking._id
+    });
+  }
 
   return await Booking.findById(booking._id)
     .populate('customerId', 'name email phone profileImage')
