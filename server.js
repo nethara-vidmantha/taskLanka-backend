@@ -12,13 +12,13 @@ const startServer = async () => {
     // 1. Connect to MongoDB (Atlas or In-Memory fallback)
     await connectDB();
 
-    // 2. Auto-seed if workers collection is missing
+    // 2. Check workers count
     const workerCount = await Worker.countDocuments();
-    if (workerCount === 0) {
-      console.log('No workers found in database. Initializing automatic Sri Lanka verified workers dataset...');
+    if (process.env.AUTO_SEED === 'true' && workerCount === 0) {
+      console.log('AUTO_SEED active. Initializing automatic dataset...');
       await seedDatabase();
     } else {
-      console.log(`Verified ${workerCount} active Sri Lankan service workers ready.`);
+      console.log(`Database ready. ${workerCount} active service workers currently registered.`);
     }
 
     // 3. Start Express HTTP Server
