@@ -3,7 +3,7 @@ const { successResponse } = require('../utils/responseHandler');
 
 const processPayment = async (req, res, next) => {
   try {
-    const result = await paymentService.processPayment(req.user._id, req.body);
+    const result = await paymentService.processPayment(req.user, req.body);
     return successResponse(res, 200, 'Payment processed successfully', result);
   } catch (error) {
     next(error);
