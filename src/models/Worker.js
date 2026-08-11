@@ -9,6 +9,14 @@ const workerSchema = new mongoose.Schema(
       required: true,
       unique: true
     },
+    name: {
+      type: String,
+      trim: true
+    },
+    phone: {
+      type: String,
+      trim: true
+    },
     category: {
       type: String,
       required: [true, 'Category is required'],
@@ -28,13 +36,24 @@ const workerSchema = new mongoose.Schema(
     },
     latitude: {
       type: Number,
-      required: true,
+      default: 6.9271,
       index: true
     },
     longitude: {
       type: Number,
-      required: true,
+      default: 79.8612,
       index: true
+    },
+    location: {
+      type: {
+        type: String,
+        enum: ['Point'],
+        default: 'Point'
+      },
+      coordinates: {
+        type: [Number],
+        default: [79.8612, 6.9271]
+      }
     },
     experience: {
       type: Number, // Years of experience
@@ -55,7 +74,7 @@ const workerSchema = new mongoose.Schema(
       min: [200, 'Minimum hourly rate is LKR 200']
     },
     pricing: {
-      basePrice: { type: Number, default: 500 }, // Inspection or minimum fee
+      basePrice: { type: Number, default: 500 },
       hourlyRate: { type: Number, default: 1500 }
     },
     rating: {
@@ -70,13 +89,13 @@ const workerSchema = new mongoose.Schema(
     },
     verified: {
       type: Boolean,
-      default: false,
+      default: true,
       index: true
     },
     verificationStatus: {
       type: String,
       enum: ['Pending', 'Verified', 'Rejected'],
-      default: 'Pending'
+      default: 'Verified'
     },
     nicVerification: {
       nicNumber: { type: String, trim: true },
@@ -110,12 +129,24 @@ const workerSchema = new mongoose.Schema(
   }
 );
 
-// Virtual to sync pricing.hourlyRate with hourlyRate
+// Pre-save middleware to synchronize location and hourly rate
 workerSchema.pre('save', function (next) {
   if (this.hourlyRate) {
     if (!this.pricing) this.pricing = {};
     this.pricing.hourlyRate = this.hourlyRate;
   }
+
+  // Ensure coordinates and top-level lat/long stay synced
+  if (this.location && this.location.coordinates && this.location.coordinates.length === 2) {
+    if (!this.longitude) this.longitude = this.location.coordinates[0];
+    if (!this.latitude) this.latitude = this.location.coordinates[1];
+  } else if (this.latitude && this.longitude) {
+    this.location = {
+      type: 'Point',
+      coordinates: [this.longitude, this.latitude]
+    };
+  }
+
   next();
 });
 
