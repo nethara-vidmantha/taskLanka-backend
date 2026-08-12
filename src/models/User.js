@@ -48,6 +48,12 @@ const userSchema = new mongoose.Schema(
       latitude: { type: Number, default: 6.9271 },
       longitude: { type: Number, default: 79.8612 }
     },
+    resetPasswordToken: {
+      type: String
+    },
+    resetPasswordExpire: {
+      type: Date
+    },
     isActive: {
       type: Boolean,
       default: true
