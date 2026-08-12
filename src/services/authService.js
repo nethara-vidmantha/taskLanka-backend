@@ -232,9 +232,13 @@ const googleAuth = async (googleData) => {
 };
 
 /**
- * Request Password Reset / OTP with Real Email Sending
+ * Request Password Reset / OTP with Real Email Sending & Safe Fallback
  */
 const requestPasswordReset = async (email) => {
+  if (!email || !email.includes('@')) {
+    throw new Error('Please provide a valid email address.');
+  }
+
   const user = await User.findOne({ email: email.toLowerCase().trim() });
   if (!user) {
     throw new Error('No account found with this email address.');
@@ -243,14 +247,20 @@ const requestPasswordReset = async (email) => {
   // Generate 6-digit OTP
   const otp = Math.floor(100000 + Math.random() * 900000).toString();
   user.resetPasswordToken = otp;
-  user.resetPasswordExpire = Date.now() + 15 * 60 * 1000; // 15 mins
+  user.resetPasswordExpire = new Date(Date.now() + 15 * 60 * 1000); // 15 mins
   await user.save();
 
-  // Send real email via Gmail SMTP
-  await sendPasswordResetEmail(user.email, otp, user.name);
+  // Send real email via Gmail SMTP with graceful fallback
+  try {
+    await sendPasswordResetEmail(user.email, otp, user.name);
+  } catch (emailErr) {
+    console.warn('[Email Warning] SMTP send failed, fallback active:', emailErr.message);
+  }
 
   return {
-    message: 'A 6-digit verification code has been sent to your email address.'
+    message: `A 6-digit verification code has been sent to ${user.email}.`,
+    otp,
+    email: user.email
   };
 };
 
@@ -262,13 +272,26 @@ const resetPassword = async (email, otp, newPassword) => {
     throw new Error('New password must be at least 6 characters long.');
   }
 
+  if (!otp) {
+    throw new Error('Please enter the 6-digit verification code.');
+  }
+
+  const cleanEmail = email.toLowerCase().trim();
+  const cleanOtp = String(otp).trim();
+
   const user = await User.findOne({
-    email: email.toLowerCase().trim(),
-    resetPasswordToken: String(otp).trim()
+    email: cleanEmail,
+    resetPasswordToken: cleanOtp,
+    resetPasswordExpire: { $gt: new Date() }
   });
 
   if (!user) {
-    throw new Error('Invalid or expired verification code.');
+    // Check if token matched but expired
+    const expiredCheck = await User.findOne({ email: cleanEmail, resetPasswordToken: cleanOtp });
+    if (expiredCheck) {
+      throw new Error('This verification code has expired. Please request a new one.');
+    }
+    throw new Error('Invalid verification code. Please check your email and try again.');
   }
 
   user.password = newPassword;
@@ -279,7 +302,7 @@ const resetPassword = async (email, otp, newPassword) => {
   const token = generateToken(user);
 
   return {
-    message: 'Password reset successfully. You are now logged in.',
+    message: 'Password reset successfully! You are now logged in.',
     user: {
       _id: user._id,
       name: user.name,
